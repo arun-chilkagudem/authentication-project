@@ -69,16 +69,21 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Import test database schema
+      - name: Run database migrations
         env:
           PGPASSWORD: postgres
         run: |
-          psql \
-            --host=localhost \
-            --port=5432 \
-            --username=postgres \
-            --dbname=authentication_project_test \
-            --file=test-schema.sql
+          for migration in $(find migrations -maxdepth 1 -type f -name "*.sql" | sort); do
+            echo "Running $migration"
+
+            psql \
+              --host=localhost \
+              --port=5432 \
+              --username=postgres \
+              --dbname=authentication_project_test \
+              --set=ON_ERROR_STOP=1 \
+              --file="$migration"
+          done
 
       - name: Verify database tables
         env:
@@ -89,7 +94,20 @@ jobs:
             --port=5432 \
             --username=postgres \
             --dbname=authentication_project_test \
+            --set=ON_ERROR_STOP=1 \
             --command="\dt"
+
+      - name: Verify required columns
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql \
+            --host=localhost \
+            --port=5432 \
+            --username=postgres \
+            --dbname=authentication_project_test \
+            --set=ON_ERROR_STOP=1 \
+            --command="\d users"
 
       - name: Run test suite
         run: npm test

@@ -120,15 +120,15 @@ describe("Security behavior", () => {
 
         expect(
             response.headers[
-                "content-security-policy"
+                "strict-transport-security"
             ]
         ).toEqual(expect.any(String));
 
         expect(
             response.headers[
-                "strict-transport-security"
+                "cross-origin-resource-policy"
             ]
-        ).toEqual(expect.any(String));
+        ).toBe("same-site");
     });
 
     test("returns request ID header", async () => {

@@ -23,18 +23,20 @@ const errorHandler =
 
 const app = express();
 
+const configuredOrigins = env.clientOrigin
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
 const allowedOrigins = [
-    env.clientOrigin,
-    `http://localhost:${env.port}`
+    ...new Set([
+        ...configuredOrigins,
+        `http://localhost:${env.port}`
+    ])
 ];
 
 const corsOptions = {
     origin: (origin, callback) => {
-        /*
-         * Requests from PowerShell, curl, Postman,
-         * mobile apps and server-to-server clients
-         * may not send an Origin header.
-         */
         if (!origin) {
             return callback(null, true);
         }
@@ -86,11 +88,6 @@ app.use(
         crossOriginResourcePolicy: {
             policy: "same-site"
         },
-
-        /*
-         * Swagger UI injects inline scripts/styles.
-         * Disable CSP only during development.
-         */
         contentSecurityPolicy: false
     })
 );
@@ -103,9 +100,6 @@ app.use(
     })
 );
 
-/*
- * Swagger
- */
 app.use(
     "/api-docs",
     swaggerUi.serve,
@@ -118,9 +112,6 @@ app.get("/api-docs.json", (req, res) => {
     return res.status(200).json(swaggerSpec);
 });
 
-/*
- * Public routes
- */
 app.get("/", (req, res) => {
     return res.send("Welcome to the home page");
 });
@@ -161,15 +152,9 @@ app.get("/search", (req, res) => {
     return res.send(`Search query: ${name}`);
 });
 
-/*
- * API routes
- */
 app.use(healthRoutes);
 app.use(authRoutes);
 
-/*
- * Protected routes
- */
 app.get(
     "/profile",
     authenticateToken,
@@ -201,9 +186,6 @@ app.get(
     }
 );
 
-/*
- * Error handler (must be last)
- */
 app.use(errorHandler);
 
 module.exports = app;

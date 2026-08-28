@@ -1,8 +1,20 @@
 const request = require("supertest");
 
 const app = require("../../src/app");
+const pool = require("../../src/config/database");
 
 describe("Authentication request validation", () => {
+    beforeEach(async () => {
+        await pool.query(`
+            TRUNCATE TABLE
+                password_reset_tokens,
+                refresh_tokens,
+                users
+            RESTART IDENTITY
+            CASCADE;
+        `);
+    });
+
     test("register rejects missing email", async () => {
         const response = await request(app)
             .post("/register")

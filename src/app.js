@@ -23,6 +23,10 @@ const errorHandler =
 
 const app = express();
 
+if (env.isProduction) {
+    app.set("trust proxy", 1);
+}
+
 const configuredOrigins = env.clientOrigin
     .split(",")
     .map((origin) => origin.trim())
@@ -31,7 +35,9 @@ const configuredOrigins = env.clientOrigin
 const allowedOrigins = [
     ...new Set([
         ...configuredOrigins,
-        `http://localhost:${env.port}`
+        ...(env.isProduction
+            ? []
+            : [`http://localhost:${env.port}`])
     ])
 ];
 
@@ -88,7 +94,10 @@ app.use(
         crossOriginResourcePolicy: {
             policy: "same-site"
         },
-        contentSecurityPolicy: false
+        contentSecurityPolicy:
+            env.isProduction
+                ? undefined
+                : false
     })
 );
 
@@ -100,57 +109,71 @@ app.use(
     })
 );
 
-app.use(
-    "/api-docs",
-    swaggerUi.serve,
-    swaggerUi.setup(swaggerSpec, {
-        explorer: true
-    })
-);
-
-app.get("/api-docs.json", (req, res) => {
-    return res.status(200).json(swaggerSpec);
-});
-
-app.get("/", (req, res) => {
-    return res.send("Welcome to the home page");
-});
-
-app.get("/about", (req, res) => {
-    return res.send("This is the about page");
-});
-
-app.get("/contact", (req, res) => {
-    return res.send("This is the contact page");
-});
-
-app.get("/users/:id", (req, res) => {
-    return res.send(
-        `User ID is ${req.params.id}`
+if (!env.isProduction) {
+    app.use(
+        "/api-docs",
+        swaggerUi.serve,
+        swaggerUi.setup(swaggerSpec, {
+            explorer: true
+        })
     );
-});
 
-app.get(
-    "/users/:userId/posts/:postId",
-    (req, res) => {
-        return res.send(
-            `User ID: ${req.params.userId}, ` +
-            `Post ID: ${req.params.postId}`
-        );
-    }
-);
-
-app.get("/search", (req, res) => {
-    const name = req.query.name;
-
-    if (!name) {
+    app.get("/api-docs.json", (req, res) => {
         return res
-            .status(400)
-            .send("Please provide a name to search");
-    }
+            .status(200)
+            .json(swaggerSpec);
+    });
 
-    return res.send(`Search query: ${name}`);
-});
+    app.get("/", (req, res) => {
+        return res.send(
+            "Welcome to the home page"
+        );
+    });
+
+    app.get("/about", (req, res) => {
+        return res.send(
+            "This is the about page"
+        );
+    });
+
+    app.get("/contact", (req, res) => {
+        return res.send(
+            "This is the contact page"
+        );
+    });
+
+    app.get("/users/:id", (req, res) => {
+        return res.send(
+            `User ID is ${req.params.id}`
+        );
+    });
+
+    app.get(
+        "/users/:userId/posts/:postId",
+        (req, res) => {
+            return res.send(
+                `User ID: ${req.params.userId}, ` +
+                `Post ID: ${req.params.postId}`
+            );
+        }
+    );
+
+    app.get("/search", (req, res) => {
+        const name = req.query.name;
+
+        if (!name) {
+            return res
+                .status(400)
+                .send(
+                    "Please provide a name to search"
+                );
+        }
+
+        return res.send(
+            `Search query: ${name}`
+        );
+    });
+}
 
 app.use(healthRoutes);
 app.use(authRoutes);

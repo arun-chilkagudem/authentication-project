@@ -1,0 +1,69 @@
+
+
+services:
+  postgres:
+    image: postgres:18
+
+    container_name: authentication-postgres
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: authentication_project
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - authentication_postgres_data:/var/lib/postgresql/data
+      - ./docker/db/001-schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U postgres -d authentication_project"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: authentication-api
+
+    restart: unless-stopped
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    environment:
+      NODE_ENV: development
+
+      PORT: 3000
+
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: authentication_project
+      DB_TEST_NAME: authentication_project_test
+
+      JWT_SECRET: docker-development-access-secret-change-me
+      JWT_REFRESH_SECRET: docker-development-refresh-secret-change-me
+      JWT_ACCESS_EXPIRES_IN: 15m
+      JWT_REFRESH_EXPIRES_IN: 7d
+
+      CLIENT_ORIGIN: http://localhost:5173
+
+    ports:
+      - "3000:3000"
+
+volumes:
+  authentication_postgres_data:

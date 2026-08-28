@@ -1,0 +1,98 @@
+name: Backend CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test Node.js Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:18
+
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: authentication_project_test
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U postgres -d authentication_project_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      NODE_ENV: test
+      PORT: 3000
+
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: authentication_project
+      DB_TEST_NAME: authentication_project_test
+
+      JWT_SECRET: github-actions-access-secret-for-tests
+      JWT_REFRESH_SECRET: github-actions-refresh-secret-for-tests
+      JWT_ACCESS_EXPIRES_IN: 15m
+      JWT_REFRESH_EXPIRES_IN: 7d
+
+      CLIENT_ORIGIN: http://localhost:5173
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Import test database schema
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql \
+            --host=localhost \
+            --port=5432 \
+            --username=postgres \
+            --dbname=authentication_project_test \
+            --file=test-schema.sql
+
+      - name: Verify database tables
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql \
+            --host=localhost \
+            --port=5432 \
+            --username=postgres \
+            --dbname=authentication_project_test \
+            --command="\dt"
+
+      - name: Run test suite
+        run: npm test
+
+      - name: Generate coverage
+        run: npm run test:coverage

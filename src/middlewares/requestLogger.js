@@ -30,7 +30,7 @@ const requestLogger = pinoHttp({
         return "info";
     },
 
-    customSuccessMessage: (req, res) => {
+    customSuccessMessage: (req) => {
         return `${req.method} ${req.url} completed`;
     },
 

@@ -1,6 +1,10 @@
 const logger = require("../config/logger");
 
 const errorHandler = (err, req, res, next) => {
+    // Express error-handling middleware requires four parameters.
+    // This handler sends the response itself, so next is intentionally unused.
+    void next;
+
     const requestLogger = req.log || logger;
 
     const statusCode =

@@ -5,11 +5,6 @@ const {
 const env =
     require("../config/env");
 
-const resend =
-    new Resend(
-        env.email.resendApiKey
-    );
-
 const escapeHtml = (value) => {
     return String(value)
         .replaceAll("&", "&amp;")
@@ -24,6 +19,53 @@ const sendPasswordResetEmail =
         recipientEmail,
         resetToken
     ) => {
+        /*
+         * Password reset email delivery
+         * is intentionally development-only
+         * for now.
+         *
+         * Production email delivery will be
+         * enabled later after a dedicated
+         * project domain is configured.
+         */
+        if (!env.isDevelopment) {
+            throw new Error(
+                "Password reset email delivery is enabled only in development"
+            );
+        }
+
+        if (
+            !env.email
+                .resendApiKey
+        ) {
+            throw new Error(
+                "RESEND_API_KEY is required for email delivery"
+            );
+        }
+
+        if (
+            !env.email
+                .testRecipient
+        ) {
+            throw new Error(
+                "EMAIL_TEST_RECIPIENT is required for development email delivery"
+            );
+        }
+
+        /*
+         * Construct the Resend client only
+         * when an email is actually being sent.
+         *
+         * This is important because CI/test
+         * environments intentionally do not
+         * have a Resend API key.
+         */
+        const resend =
+            new Resend(
+                env.email
+                    .resendApiKey
+            );
+
         const resetUrl =
             new URL(
                 "/reset-password",
@@ -35,8 +77,18 @@ const sendPasswordResetEmail =
             resetToken
         );
 
+        /*
+         * During development, all messages
+         * are redirected to Resend's safe
+         * test recipient.
+         *
+         * recipientEmail is retained here
+         * because it will be used when real
+         * production delivery is enabled later.
+         */
         const recipient =
-            env.email.testRecipient ||
+            env.email
+                .testRecipient ||
             recipientEmail;
 
         const safeResetUrl =
@@ -47,46 +99,52 @@ const sendPasswordResetEmail =
         const {
             data,
             error
-        } = await resend.emails.send({
-            from:
-                env.email.from,
+        } =
+            await resend
+                .emails
+                .send({
+                    from:
+                        env.email
+                            .from,
 
-            to: [
-                recipient
-            ],
+                    to: [
+                        recipient
+                    ],
 
-            subject:
-                "Reset your password",
+                    subject:
+                        "Reset your password",
 
-            text: [
-                "A password reset was requested for your account.",
-                "",
-                "Use this link to reset your password:",
-                resetUrl.toString(),
-                "",
-                "If you did not request this reset, you can ignore this email."
-            ].join("\n"),
+                    text: [
+                        "A password reset was requested for your account.",
+                        "",
+                        "Use this link to reset your password:",
+                        resetUrl.toString(),
+                        "",
+                        "If you did not request this reset, you can ignore this email."
+                    ].join("\n"),
 
-            html: `
-                <h1>Reset your password</h1>
+                    html: `
+                        <h1>
+                            Reset your password
+                        </h1>
 
-                <p>
-                    A password reset was requested
-                    for your account.
-                </p>
+                        <p>
+                            A password reset was requested
+                            for your account.
+                        </p>
 
-                <p>
-                    <a href="${safeResetUrl}">
-                        Reset Password
-                    </a>
-                </p>
+                        <p>
+                            <a href="${safeResetUrl}">
+                                Reset Password
+                            </a>
+                        </p>
 
-                <p>
-                    If you did not request this reset,
-                    you can ignore this email.
-                </p>
-            `
-        });
+                        <p>
+                            If you did not request this reset,
+                            you can ignore this email.
+                        </p>
+                    `
+                });
 
         if (error) {
             throw new Error(

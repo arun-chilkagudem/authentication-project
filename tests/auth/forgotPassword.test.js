@@ -65,6 +65,60 @@ describe("POST /forgot-password", () => {
             .toBeNull();
     });
 
+    test("does not expose reset token in production", async () => {
+        const originalNodeEnv =
+            process.env.NODE_ENV;
+
+        process.env.NODE_ENV =
+            "production";
+
+        try {
+            const response =
+                await request(app)
+                    .post(
+                        "/forgot-password"
+                    )
+                    .send({
+                        email:
+                            "arun@example.com"
+                    })
+                    .expect(200);
+
+            expect(
+                response.body.success
+            ).toBe(true);
+
+            expect(
+                response.body.message
+            ).toBe(
+                "If that email exists, a password reset link has been generated"
+            );
+
+            expect(
+                response.body
+            ).not.toHaveProperty(
+                "resetToken"
+            );
+
+            const result =
+                await pool.query(`
+                    SELECT *
+                    FROM password_reset_tokens;
+                `);
+
+            expect(
+                result.rows
+            ).toHaveLength(1);
+
+            expect(
+                result.rows[0].used_at
+            ).toBeNull();
+        } finally {
+            process.env.NODE_ENV =
+                originalNodeEnv;
+        }
+    });
+
     test("returns same response for unknown email", async () => {
         const response = await request(app)
             .post("/forgot-password")

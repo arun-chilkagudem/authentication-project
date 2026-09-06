@@ -86,22 +86,35 @@ const forgotPassword = async (req, res, next) => {
     try {
         const { email } = req.body;
 
-        const result = await requestPasswordReset(
-            email
-        );
+        const result =
+            await requestPasswordReset(
+                email
+            );
 
-        return res.status(result.statusCode).json({
+        const response = {
             success: result.success,
-            message: result.message,
+            message: result.message
+        };
 
-            // Temporary for local development only.
-            resetToken: result.resetToken
-        });
+        // Development/testing convenience only.
+        // Never expose the raw reset token in production.
+        if (
+            process.env.NODE_ENV !==
+            "production"
+        ) {
+            response.resetToken =
+                result.resetToken;
+        }
+
+        return res
+            .status(
+                result.statusCode
+            )
+            .json(response);
     } catch (error) {
         next(error);
     }
 };
-
 const resetUserPassword = async (
     req,
     res,

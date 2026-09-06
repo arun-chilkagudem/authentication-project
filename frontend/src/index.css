@@ -1,0 +1,328 @@
+* {
+    box-sizing: border-box;
+}
+
+html {
+    font-family:
+        Inter,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background: #f4f6f8;
+    color: #1f2937;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.navbar {
+    background: #111827;
+    color: #ffffff;
+}
+
+.navbar-inner {
+    width: min(
+        1100px,
+        calc(100% - 32px)
+    );
+
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 68px;
+}
+
+.navbar-brand {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.navbar-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.nav-link {
+    color: #d1d5db;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: #ffffff;
+}
+
+.nav-logout-button {
+    border: 0;
+    background: transparent;
+    color: #d1d5db;
+    padding: 0;
+}
+
+.nav-logout-button:hover {
+    color: #ffffff;
+}
+
+.page-container {
+    width: min(
+        960px,
+        calc(100% - 32px)
+    );
+
+    margin: 40px auto;
+}
+
+.page-card,
+.auth-card {
+    background: #ffffff;
+
+    border-radius: 12px;
+
+    padding: 32px;
+
+    box-shadow:
+        0 4px 16px
+        rgba(0, 0, 0, 0.08);
+}
+
+.page-card h1,
+.auth-card h1 {
+    margin-top: 0;
+}
+
+.auth-card {
+    width: min(
+        480px,
+        100%
+    );
+
+    margin: 0 auto;
+}
+
+.auth-header {
+    margin-bottom: 24px;
+}
+
+.auth-header p {
+    margin-bottom: 0;
+    color: #6b7280;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.auth-form label {
+    font-weight: 600;
+}
+
+.auth-form input {
+    width: 100%;
+
+    padding: 12px 14px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+
+    outline: none;
+}
+
+.auth-form input:focus {
+    border-color: #2563eb;
+
+    box-shadow:
+        0 0 0 3px
+        rgba(37, 99, 235, 0.12);
+}
+
+.auth-form button {
+    margin-top: 8px;
+
+    border: 0;
+    border-radius: 8px;
+
+    padding: 12px 16px;
+
+    background: #2563eb;
+    color: #ffffff;
+
+    font-weight: 600;
+}
+
+.auth-form button:hover {
+    background: #1d4ed8;
+}
+
+.auth-form button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.auth-links {
+    margin-top: 20px;
+}
+
+.auth-links a {
+    color: #2563eb;
+}
+
+.form-message {
+    padding: 10px 12px;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+}
+
+.error-message {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.success-message {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.home-actions {
+    display: flex;
+    gap: 12px;
+
+    margin-top: 24px;
+}
+
+.button-link {
+    display: inline-block;
+
+    padding: 10px 16px;
+
+    border-radius: 8px;
+
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.button-link.secondary {
+    background: #e5e7eb;
+    color: #111827;
+}
+
+.welcome-box,
+.admin-panel {
+    margin-top: 24px;
+
+    padding: 18px;
+
+    border-radius: 10px;
+
+    background: #f9fafb;
+}
+
+.profile-details {
+    margin-top: 24px;
+
+    display: grid;
+    gap: 14px;
+}
+
+.profile-details div {
+    display: flex;
+    justify-content: space-between;
+
+    padding: 14px;
+
+    border-radius: 8px;
+
+    background: #f9fafb;
+}
+
+.profile-details span {
+    color: #6b7280;
+}
+
+@media (
+    max-width: 640px
+) {
+    .navbar-inner {
+        align-items: flex-start;
+        flex-direction: column;
+
+        gap: 12px;
+
+        padding: 16px 0;
+    }
+
+    .navbar-links {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .page-container {
+        margin-top: 24px;
+    }
+
+    .page-card,
+    .auth-card {
+        padding: 22px;
+    }
+
+    .home-actions {
+        flex-direction: column;
+    }
+
+    .profile-details div {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+    }
+}
+
+.reset-token-box {
+    margin-top: 8px;
+    padding: 14px;
+    border-radius: 8px;
+    background: #f3f4f6;
+}
+
+.reset-token-box p {
+    margin-top: 0;
+}
+
+.reset-token-box code {
+    display: block;
+
+    margin-bottom: 14px;
+    padding: 10px;
+
+    border-radius: 6px;
+
+    background: #111827;
+    color: #ffffff;
+
+    overflow-wrap: anywhere;
+    word-break: break-all;
+}

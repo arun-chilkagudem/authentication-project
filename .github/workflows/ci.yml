@@ -1,4 +1,4 @@
-name: Backend CI
+name: Full Stack CI
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  backend:
     name: Test Node.js Backend
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -65,11 +65,12 @@ jobs:
         with:
           node-version: "22"
           cache: npm
+          cache-dependency-path: package-lock.json
 
-      - name: Install dependencies
+      - name: Install backend dependencies
         run: npm ci
 
-      - name: Run ESLint
+      - name: Run backend ESLint
         run: npm run lint
 
       - name: Run database migrations
@@ -112,8 +113,36 @@ jobs:
             --set=ON_ERROR_STOP=1 \
             --command="\d users"
 
-      - name: Run test suite
+      - name: Run backend test suite
         run: npm test
 
-      - name: Generate coverage
+      - name: Generate backend coverage
         run: npm run test:coverage
+
+  frontend:
+    name: Test React Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run frontend ESLint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
